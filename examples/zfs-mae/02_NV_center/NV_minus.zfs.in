@@ -1,0 +1,6 @@
+&inputgipaw
+  job = 'zfs'
+  prefix = 'NV_minus'
+  tmp_dir = './tmp/'
+  conv_threshold = 1.0d-18    ! small spin-orbit contribution: tight solver threshold
+/

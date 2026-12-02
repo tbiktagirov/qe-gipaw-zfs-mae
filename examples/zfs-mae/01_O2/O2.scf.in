@@ -1,0 +1,26 @@
+&CONTROL
+  calculation = 'scf'
+  prefix = 'O2'
+  pseudo_dir = './pseudo/'
+  outdir = './tmp/'
+/
+&SYSTEM
+  ibrav = 1, A = 15.0         ! cubic box, 15 Angstrom
+  nat = 2, ntyp = 1
+  ecutwfc = 40.0
+  nspin = 2                   ! collinear spin polarization (required)
+  occupations = 'fixed'       ! required for the spin-orbit part
+  tot_magnetization = 2       ! triplet ground state: S = tot_magnetization/2 = 1
+/
+&ELECTRONS
+  conv_thr = 1.0d-12
+/
+ATOMIC_SPECIES
+O  15.999  O.pbe-tm-new-gipaw-dc.UPF
+
+ATOMIC_POSITIONS angstrom
+O  0.000  0.000  0.000
+O  0.000  0.000  1.2070662
+
+K_POINTS automatic
+1 1 1 0 0 0

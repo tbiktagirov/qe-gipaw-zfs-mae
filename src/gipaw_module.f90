@@ -70,6 +70,12 @@ MODULE gipaw_module
  
   ! job: nmr, g_tensor, efg, hyperfine
   CHARACTER(80) :: job
+
+  ! magnetic anisotropy / ZFS (job = 'zfs' | 'mae'):
+  ! contributions: 'all' | 'dipolar' (= 'spin-spin') | 'spin-orbit'
+  CHARACTER(32) :: contributions = 'all'
+  ! spin-spin kernel cache: 'full' | 'low_memory'
+  CHARACTER(32) :: ss_cache_mode = 'full'
  
   ! core-relax method to calculate change of XC
   INTEGER :: core_relax_method = 1

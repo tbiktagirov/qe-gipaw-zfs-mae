@@ -15,6 +15,6 @@ MODULE gipaw_version
   !
   SAVE
   !
-  CHARACTER (LEN=40) :: gipaw_git_revision = "c9a53887972a97605efa2c76953638936402c326"
+  CHARACTER (LEN=40) :: gipaw_git_revision = "8a16bf15c656ddbbb62e6b6bb8f0793f7fdf857b"
   !
 END MODULE gipaw_version

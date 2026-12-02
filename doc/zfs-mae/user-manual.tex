@@ -1,0 +1,287 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% QE-GIPAW-ZFS-MAE user's manual
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{fancyvrb}
+\usepackage[in]{fullpage}
+\usepackage{enumitem}
+\newlist{opts}{description}{1}
+\setlist[opts]{font=\normalfont, leftmargin=7.5em, labelwidth=7em, labelsep=0.5em,
+               align=left, itemsep=1pt, topsep=2pt}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue,
+            pdftitle={QE-GIPAW-ZFS-MAE user's manual}, pdfauthor={Timur Biktagirov}}
+
+\title{QE-GIPAW-ZFS-MAE user's manual\\[4pt]
+       \large Magnetic anisotropy energy and zero-field splitting in QE-GIPAW 7.5}
+\author{Timur Biktagirov}
+\date{Last revision: \today}
+
+\begin{document}
+\sloppy
+\maketitle
+
+%===================================================================================================
+\section{Introduction}
+%===================================================================================================
+QE-GIPAW-ZFS-MAE is an extension of QE-GIPAW for calculating zero-field splitting (ZFS)
+and magnetic anisotropy energy (MAE) in collinear spin-polarized systems. Two independent contributions are computed:
+\begin{itemize}
+  \item the spin-spin (magnetic dipolar) contribution, with PAW
+        reconstruction~\cite{biktagirov18};
+  \item the second-order spin-orbit contribution~\cite{biktagirov20}, from the GIPAW
+        spin-orbit operator~\cite{ceresoli10} and a Green's-function response.
+\end{itemize}
+
+Typical applications are ZFS parameters of high-spin defects in solids, such as
+nitrogen-vacancy centers in diamond, and the magnetic anisotropy of insulating magnets.
+Both quantities come from the same calculation: the MAE tensor describes how the energy of
+the spin-polarized state depends on the spin direction, and for $S\ge1$ it is converted into
+the ZFS tensor of the spin Hamiltonian (Sec.~\ref{sec:output}).
+
+This manual covers the ZFS/MAE part only. For QE-GIPAW in general (other jobs, common input
+variables, parallelization, pseudopotentials with GIPAW data) see the QE-GIPAW repository
+\url{https://github.com/dceresoli/qe-gipaw} and its user's manual (\texttt{doc/user-manual.tex}).
+
+%===================================================================================================
+\section{How to cite}
+%===================================================================================================
+Please cite the papers for the contributions you used; the program prints the relevant
+references at the start of each run:
+\begin{itemize}
+  \item spin-spin: T.~Biktagirov, W.~G.~Schmidt, U.~Gerstmann, Phys.\ Rev.\ B \textbf{97}, 115135 (2018)~\cite{biktagirov18};
+  \item spin-orbit: T.~Biktagirov, U.~Gerstmann, Phys.\ Rev.\ Research \textbf{2}, 023071 (2020)~\cite{biktagirov20};
+\end{itemize}
+together with QE-GIPAW~\cite{varini13} and Quantum ESPRESSO~\cite{qe09,qe17}, as requested by
+those codes.
+
+%===================================================================================================
+\section{Installation}
+%===================================================================================================
+QE-GIPAW-ZFS-MAE requires Quantum ESPRESSO 7.5 (tag \texttt{qe-7.5}). QE itself is not
+modified. There are two ways to install it.
+
+\paragraph{Option A: complete source.} Configure and compile Quantum ESPRESSO 7.5 as usual. Clone the \texttt{qe-gipaw-zfs-mae} repository and build it like standard QE-GIPAW:
+\begin{Verbatim}[frame=single]
+git clone https://github.com/tbiktagirov/qe-gipaw-zfs-mae.git
+cd qe-gipaw-zfs-mae
+./configure --with-qe-source=/path/to/qe-7.5
+make
+\end{Verbatim}
+The path supplied to \texttt{configure} must point to the Quantum ESPRESSO source directory containing \texttt{make.inc}.
+
+\paragraph{Option B: patch an existing QE-GIPAW 7.5.} Apply the patch distributed with the
+release to a clean QE-GIPAW~7.5 source (tag \texttt{7.5}), then build:
+\begin{Verbatim}[frame=single]
+cd qe-gipaw
+git apply gipaw-7.5-zfs_ss_so.patch
+./configure --with-qe-source=/path/to/qe-7.5
+make
+\end{Verbatim}
+Re-running \texttt{configure} is required: it regenerates the module dependencies.
+
+
+%===================================================================================================
+\subsection{What is added to QE-GIPAW}
+%===================================================================================================
+
+The ZFS/MAE implementation adds six Fortran source files to the
+\texttt{src/} directory of QE-GIPAW:
+
+\begin{itemize}
+  \item Spin-spin contribution: \texttt{zfs.f90}.
+  \item Spin-orbit contribution: \texttt{zfs\_so.f90},
+        \texttt{zfs\_so\_operator.f90} and
+        \texttt{zfs\_so\_greenfunction.f90}.
+  \item Calculation control and output:
+        \texttt{zfs\_anisotropy.f90} and \texttt{zfs\_output.f90}.
+\end{itemize}
+
+The existing files \texttt{gipaw\_main.f90},
+\texttt{gipaw\_module.f90} and \texttt{gipaw\_routines.f90}
+are modified to accommodate the additional jobs and input variables.
+The version identifier (\texttt{gipaw\_version.f90}) and build
+configuration (\texttt{Makefile.in}) are updated accordingly.
+
+The Quantum ESPRESSO source code remains unmodified.
+
+%===================================================================================================
+\section{Requirements and workflow}
+%===================================================================================================
+\begin{enumerate}
+\item Run a collinear spin-polarized \texttt{pw.x} calculation
+        (\texttt{nspin=2}, without \texttt{noncolin} or \texttt{lspinorb}).
+\item Run \texttt{gipaw.x} with the same \texttt{prefix} and \texttt{tmp\_dir}, using
+        \texttt{job='zfs'} or \texttt{'mae'}.
+\end{enumerate}
+
+\textbf{Pseudopotentials:} the theory~\cite{biktagirov18,biktagirov20} is formulated only for norm-conserving pseudopotentials with
+GIPAW reconstruction (available, for example, from
+\url{https://sites.google.com/site/dceresoli/pseudopotentials}).
+
+\textbf{Spin:} For \texttt{job='zfs'}, the ZFS tensor is reported only for $S\ge1$.
+The spin-spin MAE tensor is still computed and reported for $S=0$
+and $S=1/2$, as it can be used, e.g., in spin-decontamination
+schemes~\cite{biktagirov20b}.
+The spin-orbit contribution is not evaluated for $S=0$. The effective spin is determined from the spin polarization of the underlying electronic
+state, $S=|N_\uparrow-N_\downarrow|/2$; with fixed occupations this is
+$S=|\texttt{tot\_magnetization}|/2$ (e.g.\ \mbox{\texttt{tot\_magnetization = 2}} for $S=1$).
+
+\textbf{Smearing:} the spin-orbit contribution requires fixed occupations (no smearing)
+and is thus intended primarily for insulating systems.
+
+\textbf{Parallelization:} parallelization over plane waves is supported. Parallelization over
+k-point pools, band groups, images and FFT task groups is not supported.
+
+%===================================================================================================
+\section{Input}
+%===================================================================================================
+All variables belong to the namelist \texttt{\&inputgipaw}.
+\begin{description}
+\item[job] (character)
+  \begin{opts}
+    \item[\texttt{'zfs'}] MAE and ZFS tensors
+    \item[\texttt{'mae'}] MAE tensors only
+  \end{opts}
+
+\item[contributions] (character, default \texttt{'all'})
+  \begin{opts}
+    \item[\texttt{'all'}] spin-spin and spin-orbit, separately and summed
+    \item[\texttt{'spin-spin'}] spin-spin only (equivalent: \texttt{'dipolar'})
+    \item[\texttt{'spin-orbit'}] spin-orbit only
+  \end{opts}
+
+\item[ss\_cache\_mode] (character, default \texttt{'full'}; spin-spin only)\\
+Memory setting of the spin-spin contribution.
+  \begin{opts}
+    \item[\texttt{'full'}] caches the occupied real-space orbitals and the Fourier transforms
+      of the diagonal orbital densities
+    \item[\texttt{'low\_memory'}] caches the orbitals only and recomputes the Fourier
+      transforms of the diagonal orbital densities when needed. Use it when memory is
+      restricted, especially for large supercells; the additional FFTs make the calculation
+      significantly slower.
+  \end{opts}
+
+\item[conv\_threshold] (real, default $10^{-14}$; spin-orbit only)\\
+Controls the linear solver of the spin-orbit Green's function. If the spin-orbit contribution
+is small, check that it is converged by repeating the run with a tighter threshold.
+
+\item[verbosity] (character, default \texttt{'low'})
+  \begin{opts}
+    \item[\texttt{'low'}] settings, results and warnings
+    \item[\texttt{'medium'}] in addition, the decomposition of the spin-spin contribution and
+      the principal axes of each contribution in the summary
+    \item[\texttt{'high'}] in addition, intermediate results and numerical diagnostics of both
+      contributions
+  \end{opts}
+\end{description}
+
+\medskip\noindent\begin{minipage}{\linewidth}
+\paragraph{Example.}
+\begin{Verbatim}[frame=single]
+&inputgipaw
+  job = 'zfs'
+  prefix = 'pwscf'
+  tmp_dir = './tmp/'
+  contributions = 'all'
+  conv_threshold = 1d-18
+/
+\end{Verbatim}
+\end{minipage}
+
+%===================================================================================================
+\section{Output}\label{sec:output}
+%===================================================================================================
+\paragraph{Spin-spin section.} Starts with an estimate of the cache memory per MPI rank and
+in total, printed before the arrays are allocated; if a run stops after this report,
+insufficient memory is the likely cause.
+
+\paragraph{Spin-orbit section.} Settings of the spin-orbit operator and progress of the
+linear-response calculation.
+
+Depending on verbosity, both sections also show decompositions and diagnostics. The
+wall-clock time of each contribution follows.
+
+\paragraph{Summary.} The traceless MAE tensors of both contributions and their sum
+(cm$^{-1}$, Cartesian frame), the removed spin-orbit trace (an isotropic shift), and the
+principal values and axes, easy and hard directions (lowest energy = easy) and barrier
+$E(\max)-E(\min)$ of the total MAE tensor. When both contributions are computed, the easy
+direction and barrier of each one are also given.
+
+For \texttt{job='zfs'}, the summary continues with the ZFS tensors, their principal values
+and axes, and D and E in the conventional magnetic-resonance notation ($0\le E/D\le 1/3$).
+Each contribution is converted with the factor of its own
+formalism~\cite{biktagirov18,biktagirov20}:
+\begin{align*}
+  &D_{SS} = \mathrm{MAE}_{SS}/[S(S-1/2)],\\
+  &D_{SO} = \mathrm{MAE}_{SO}/S^2 \ \text{(integer } S\text{)}, \qquad
+   D_{SO} = \mathrm{MAE}_{SO}/(S^2-1/4) \ \text{(half-integer } S\text{)},\\
+  &D_{total} = D_{SS} + D_{SO}.
+\end{align*}
+
+\paragraph{Warnings.} These are printed at every verbosity and do not stop the run:
+\begin{itemize}
+  \item unsuitable pseudopotentials (not norm-conserving, or without GIPAW data);
+  \item small (below 0.1~eV), degenerate (below 1~meV) or negative spin-orbit energy
+        denominators in any of the four spin channels (alpha-alpha, beta-beta, alpha-beta,
+        beta-alpha). These indicate that second-order perturbation theory may be unreliable
+        or not applicable, for example for orbitally degenerate states;
+  \item the spin-orbit Green's-function solver not converged within its iteration limit for a
+        k-point pair.
+\end{itemize}
+
+%===================================================================================================
+\section{Practical considerations and limitations}
+%===================================================================================================
+\begin{itemize}
+  \item \textbf{k-point sampling:} The spin-spin and spin-orbit contributions may have
+        substantially different k-point convergence requirements. In particular, the spin-orbit
+        contribution may require a denser k-point mesh. It is therefore recommended to check
+        the convergence of the two contributions separately using
+        \texttt{contributions='spin-spin'} and \texttt{contributions='spin-orbit'}.
+
+  \item \textbf{Supercell size:} Supercell-size convergence of the spin-spin contribution
+        should be checked not only for defects but also for pristine magnetic materials. The
+        periodic spin-spin formulation includes only orbital pairs at the same k-point and is
+        thus not invariant under band folding. Calculations using small simulation cells may
+        therefore exhibit a finite-size error.
+
+  \item \textbf{Spin-orbit contribution:} The spin-orbit contribution is evaluated in
+        second-order perturbation theory, which may not be appropriate for all systems. Its
+        validity requires sufficiently large energy differences between occupied and empty
+        states; otherwise, the spin-orbit MAE and ZFS can become unphysically large. The
+        program checks this and issues a warning (Sec.~\ref{sec:output}).
+
+\end{itemize}
+
+%===================================================================================================
+\section{Examples}
+%===================================================================================================
+
+The \texttt{examples/} directory of the repository contains
+sample calculations with input files and reference outputs.
+
+%===================================================================================================
+\begin{thebibliography}{9}
+%===================================================================================================
+\bibitem{biktagirov18}
+  T.~Biktagirov, W.~G.~Schmidt and U.~Gerstmann, Phys.\ Rev.\ B \textbf{97}, 115135 (2018).
+\bibitem{biktagirov20}
+  T.~Biktagirov and U.~Gerstmann, Phys.\ Rev.\ Research \textbf{2}, 023071 (2020).
+\bibitem{ceresoli10}
+  D.~Ceresoli, U.~Gerstmann, A.~P.~Seitsonen and F.~Mauri, Phys.\ Rev.\ B \textbf{81},
+  060409(R) (2010).
+\bibitem{varini13}
+  N.~Varini, D.~Ceresoli, L.~Martin-Samos, I.~Girotto and C.~Cavazzoni,
+  Comput.\ Phys.\ Commun.\ \textbf{184}, 1827 (2013).
+\bibitem{qe09}
+  P.~Giannozzi \emph{et al.}, J.\ Phys.: Condens.\ Matter \textbf{21}, 395502 (2009).
+\bibitem{qe17}
+  P.~Giannozzi \emph{et al.}, J.\ Phys.: Condens.\ Matter \textbf{29}, 465901 (2017).
+\bibitem{biktagirov20b}
+  T.~Biktagirov, W.~G.~Schmidt and U.~Gerstmann, Phys.\ Rev.\ Research \textbf{2}, 022024 (2020).
+\end{thebibliography}
+
+\end{document}

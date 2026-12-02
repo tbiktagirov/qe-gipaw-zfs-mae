@@ -35,7 +35,13 @@ set(src_gipaw
   src/util.f90
   src/velocity.f90
   src/write_tensor_field.f90
-  src/xml_routines.f90)
+  src/xml_routines.f90
+  src/zfs.f90
+  src/zfs_anisotropy.f90
+  src/zfs_output.f90
+  src/zfs_so.f90
+  src/zfs_so_greenfunction.f90
+  src/zfs_so_operator.f90)
 
 
 ###########################################################

@@ -1,0 +1,207 @@
+
+     Program GIPAW v.7.5 starts on  2Dec2026 at 10:54:44 
+
+     This program is part of the open-source Quantum ESPRESSO suite
+     for quantum simulation of materials; please cite
+         "P. Giannozzi et al., J. Phys.:Condens. Matter 21 395502 (2009);
+         "P. Giannozzi et al., J. Phys.:Condens. Matter 29 465901 (2017);
+         "P. Giannozzi et al., J. Chem. Phys. 152 154105 (2020);
+          URL http://www.quantum-espresso.org", 
+     in publications or presentations arising from this work. More details at
+     http://www.quantum-espresso.org/quote
+
+     Parallel version (MPI), running on     2 processors
+
+     MPI processes distributed on     1 nodes
+     R & G space division:  proc/nbgrp/npool/nimage =       2
+     607352 MiB available memory on the printing compute node when the environment starts
+ 
+ 
+     ***** This is GIPAW git revision                                          *****
+     ***** you can cite: N. Varini et al., Comp. Phys. Comm. 184, 1827 (2013)  *****
+     ***** in publications or presentations arising from this work.            *****
+ 
+     Parallelizing q-star over 1 images
+     Reading input from O2.zfs.in
+
+     Reading xml data from directory:
+
+     ./tmp/O2.save/
+
+     IMPORTANT: XC functional enforced from input :
+     Exchange-correlation= PBE
+                           (   1   4   3   4   0   0   0)
+     Any further DFT definition will be discarded
+     Please, verify this is what you really want
+
+ 
+     Parallelization info
+     --------------------
+     sticks:   dense  smooth     PW     G-vecs:    dense   smooth      PW
+     Min        5114    5114   1280               389218   389218   48758
+     Max        5115    5115   1281               389221   389221   48763
+     Sum       10229   10229   2561               778439   778439   97521
+ 
+     Using Slab Decomposition
+ 
+     Reading collected, re-writing distributed wavefunctions
+     Subspace diagonalization in iterative solution of the eigenvalue problem:
+     a serial algorithm will be used
+
+     GIPAW projectors -----------------------------------------------
+     atom=O      l=0  rc=    1.4000  rs=    0.9333
+     atom=O      l=0  rc=    1.4000  rs=    0.9333
+     atom=O      l=1  rc=    1.4000  rs=    0.9333
+     atom=O      l=1  rc=    1.4000  rs=    0.9333
+     projs nearly linearly dependent: l=1  n1,n2= 1, 2  s=  0.99858905
+     -----------------------------------------------------------------
+ 
+     alpha_pv=     53.8968 eV
+ 
+     Message from routine gipaw_summary:
+     spline_ps is .false., expect some extrapolation errors
+ 
+     q-space interpolation up to    48.00 Rydberg
+ 
+     GIPAW job: zfs                                                                             
+ 
+
+     Magnetic anisotropy / zero-field splitting (job = 'zfs')
+       Contributions           : all
+
+     Please cite when using these results:
+       Spin-spin contribution : T. Biktagirov, W.G. Schmidt, U. Gerstmann, PRB 97, 115135 (2018)
+       Spin-orbit contribution: T. Biktagirov, U. Gerstmann, PRR 2, 023071 (2020)
+
+     --------------------------------
+     Spin-spin (dipolar) contribution
+     --------------------------------
+       Cache memory estimate:
+         Cache mode                    : full
+         Occupied-orbital cache        :       0.18 GiB/rank
+         Diagonal-density caches       :       0.16 GiB/rank
+         Total cache (maximum per rank):       0.34 GiB
+         Total cache (all MPI ranks)   :       0.69 GiB
+         (cache arrays only; excludes other QE/GIPAW allocations,
+          FFT workspaces and temporary arrays)
+       Plane-wave contribution ... done
+       PAW reconstruction      ... done
+
+     -----------------------
+     Spin-orbit contribution
+     -----------------------
+       SO operator                : Pauli, plane-wave + PAW on-site terms
+       Linear response, first SO operator along x ... done
+       Linear response, first SO operator along y ... done
+       Linear response, first SO operator along z ... done
+
+     Wall-clock time (maximum over MPI ranks):
+       Spin-spin contribution  :        6.60 s
+       Spin-orbit contribution :       33.57 s
+
+
+     -----------------------------------------------------
+     Magnetic anisotropy and zero-field splitting: summary
+     -----------------------------------------------------
+       All tensors in cm^-1, Cartesian frame, traceless
+
+     Magnetic anisotropy energy (MAE)
+     ----- MAE, spin-spin -----
+     -2.1489651E-01   0.0000000E+00   0.0000000E+00
+      0.0000000E+00  -2.1489651E-01   0.0000000E+00
+      0.0000000E+00   0.0000000E+00   4.2979301E-01
+ 
+     ----- MAE, spin-orbit (traceless) -----
+     -3.9043625E-01   0.0000000E+00   0.0000000E+00
+      0.0000000E+00  -3.9043625E-01   0.0000000E+00
+      0.0000000E+00   0.0000000E+00   7.8087249E-01
+ 
+     (spin-orbit isotropic part removed: trace =  1.1474773E+00 cm^-1)
+ 
+     ----- MAE, total -----
+     -6.0533275E-01   0.0000000E+00   0.0000000E+00
+      0.0000000E+00  -6.0533275E-01   0.0000000E+00
+      0.0000000E+00   0.0000000E+00   1.2106655E+00
+ 
+     Easy directions of the individual contributions:
+       Spin-spin  : barrier     0.644690 cm^-1, easy plane perpendicular to (  0.000000  0.000000  1.000000 )
+       Spin-orbit : barrier     1.171309 cm^-1, easy plane perpendicular to (  0.000000  0.000000  1.000000 )
+ 
+     Principal values and axes of the total MAE tensor, cm^-1:
+       MAE_1 =    -0.605333  (degenerate)
+       MAE_2 =    -0.605333  (degenerate)
+       MAE_3 =     1.210666  axis = (  0.000000  0.000000  1.000000 )
+       Easy plane : perpendicular to (  0.000000  0.000000  1.000000 )
+       Hard axis  : (  0.000000  0.000000  1.000000 )
+       MAE barrier = E(max) - E(min) =     1.815998 cm^-1
+ 
+
+     Zero-field splitting (ZFS)
+       D_SS = MAE_SS / [S(S-1/2)]
+       D_SO = MAE_SO / S^2            (integer S)
+       D_total = D_SS + D_SO
+
+       S =  1.00  (from the occupations)
+ 
+     ----- ZFS, spin-spin -----
+     -4.2979301E-01   0.0000000E+00   0.0000000E+00
+      0.0000000E+00  -4.2979301E-01   0.0000000E+00
+      0.0000000E+00   0.0000000E+00   8.5958602E-01
+ 
+     ----- ZFS, spin-orbit -----
+     -3.9043625E-01   0.0000000E+00   0.0000000E+00
+      0.0000000E+00  -3.9043625E-01   0.0000000E+00
+      0.0000000E+00   0.0000000E+00   7.8087249E-01
+ 
+     ----- ZFS, total -----
+     -8.2022926E-01   0.0000000E+00   0.0000000E+00
+      0.0000000E+00  -8.2022926E-01   0.0000000E+00
+      0.0000000E+00   0.0000000E+00   1.6404585E+00
+ 
+     Principal values and axes of the total ZFS tensor, cm^-1:
+       Dxx =    -0.820229  (degenerate)
+       Dyy =    -0.820229  (degenerate)
+       Dzz =     1.640459  axis = (  0.000000  0.000000  1.000000 )
+ 
+     D and E parameters of the total ZFS tensor (0 =< E/D =< 1/3):
+       D   =    2.460688 cm^-1
+       E   =    0.000000 cm^-1
+       E/D =    0.000000 
+ 
+ 
+     Initialization:
+     gipaw_setup  :      0.10s CPU      0.12s WALL (       1 calls)
+ 
+     Linear response
+     cgsolve      :     23.62s CPU     24.53s WALL (      12 calls)
+     ch_psi       :     22.93s CPU     23.81s WALL (     197 calls)
+     h_psiq       :     21.11s CPU     21.96s WALL (     197 calls)
+ 
+     Apply operators
+     h_psi        :     20.87s CPU     21.70s WALL (     197 calls)
+ 
+     Induced current
+ 
+     Other routines
+ 
+     General routines
+     calbec       :      0.66s CPU      0.67s WALL (     651 calls)
+     fft          :      0.23s CPU      0.27s WALL (      19 calls)
+     ffts         :      1.14s CPU      1.21s WALL (      91 calls)
+     fftw         :     21.56s CPU     22.63s WALL (    3242 calls)
+     davcio       :      0.01s CPU      0.06s WALL (      40 calls)
+ 
+     Parallel routines
+     fft_scatter  :      5.47s CPU      6.38s WALL (    3352 calls)
+ 
+     Plugins
+ 
+ 
+     GIPAW        :     39.26s CPU     41.30s WALL
+
+ 
+   This run was terminated on:  10:55:25   2Dec2026            
+
+=------------------------------------------------------------------------------=
+   JOB DONE.
+=------------------------------------------------------------------------------=

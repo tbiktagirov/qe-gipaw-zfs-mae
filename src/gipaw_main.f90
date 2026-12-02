@@ -169,6 +169,11 @@ PROGRAM gipaw_main
   case ( 'hyperfine' )
      if (nspin /= 2) call errore('gipaw_main', 'hyperfine is only for spin-polarized', 1)
      call hyperfine
+
+  case ( 'zfs', 'mae' )
+     ! magnetic anisotropy / zero-field splitting: spin-spin (dipolar)
+     ! and/or spin-orbit contributions, selected by 'contributions'
+     call zfs_anisotropy
      
   case default
      call errore('gipaw_main', 'wrong or undefined job in input', 1)

@@ -1,0 +1,5 @@
+&inputgipaw
+  job = 'zfs'
+  prefix = 'O2'
+  tmp_dir = './tmp/'
+/

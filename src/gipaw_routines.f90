@@ -19,6 +19,7 @@ SUBROUTINE gipaw_readin()
   USE io_global,        ONLY : ionode, stdout, qestdin
   USE mp_images,        ONLY : my_image_id
   USE open_close_input_file
+  USE zfs_so_module,    ONLY : zfs_so_sos_check
 
   ! -- local variables ---------------------------------------------------
   implicit none
@@ -31,7 +32,13 @@ SUBROUTINE gipaw_readin()
                         spline_ps, isolve, q_efg, max_seconds, r_rand, &
                         hfi_output_unit, hfi_nuclear_g_factor, &
                         core_relax_method, diagonalization, verbosity, &
-                        hfi_via_reconstruction_only
+                        hfi_via_reconstruction_only, &
+                        contributions, ss_cache_mode
+#if defined(__ZFS_DEBUG)
+  ! ... validation-only keyword, debug builds only (not documented)
+  integer :: so_sos_check
+  namelist /inputgipaw/ so_sos_check
+#endif
 
   if (.not. ionode .or. my_image_id > 0) goto 400
     
@@ -64,6 +71,11 @@ SUBROUTINE gipaw_readin()
   diagonalization = 'david'
   core_relax_method = 1
   hfi_via_reconstruction_only = .false.
+  contributions = 'all'
+  ss_cache_mode = 'full'
+#if defined(__ZFS_DEBUG)
+  so_sos_check = 0
+#endif
 
   hfi_output_unit = 'MHz'
   hfi_nuclear_g_factor(:) = 1.0
@@ -102,6 +114,26 @@ SUBROUTINE gipaw_readin()
      case default
        call errore('gipaw_readin', 'diagonalization can be ''david'', ''cg'' or ''ppcg''', 1)
   end select
+
+  ! magnetic anisotropy / ZFS: normalize and check keywords
+  if (trim(job) == 'zfs' .or. trim(job) == 'mae') then
+     call zfs_normalize_keyword(contributions)
+     select case (trim(contributions))
+        case ('all', 'dipolar', 'spin-orbit')
+        case ('spin-spin')
+          contributions = 'dipolar'
+        case default
+          call errore('gipaw_readin', 'contributions can be ''all'', ''dipolar'' &
+                      &(= ''spin-spin'') or ''spin-orbit''', 1)
+     end select
+     call zfs_normalize_keyword(ss_cache_mode)
+     if (trim(ss_cache_mode) /= 'full' .and. trim(ss_cache_mode) /= 'low-memory') &
+        call errore('gipaw_readin', 'ss_cache_mode can be ''full'' or ''low_memory''', 1)
+     if (trim(ss_cache_mode) == 'low-memory') ss_cache_mode = 'low_memory'
+  endif
+#if defined(__ZFS_DEBUG)
+  zfs_so_sos_check = so_sos_check
+#endif
 
   select case (verbosity)
      case('low')
@@ -171,6 +203,7 @@ SUBROUTINE gipaw_bcast_input
   USE mp_world,      ONLY : world_comm
   USE mp,            ONLY : mp_bcast
   USE io_files,      ONLY : prefix, tmp_dir
+  USE zfs_so_module, ONLY : zfs_so_sos_check
 
   implicit none
   integer :: root = 0
@@ -199,6 +232,9 @@ SUBROUTINE gipaw_bcast_input
   call mp_bcast(restart_mode, root, world_comm)
   call mp_bcast(verbosity, root, world_comm)
   call mp_bcast(diagonalization, root, world_comm)
+  call mp_bcast(contributions, root, world_comm)
+  call mp_bcast(ss_cache_mode, root, world_comm)
+  call mp_bcast(zfs_so_sos_check, root, world_comm)
 
 END SUBROUTINE gipaw_bcast_input
 #endif
@@ -453,3 +489,21 @@ SUBROUTINE gipaw_memory_report
 END SUBROUTINE gipaw_memory_report
 
 
+
+
+!-----------------------------------------------------------------------
+SUBROUTINE zfs_normalize_keyword(word)
+  !-----------------------------------------------------------------------
+  !
+  ! ... lower case, '_' -> '-', leading blanks removed (job = 'zfs' | 'mae')
+  !
+  implicit none
+  character(len=*), intent(inout) :: word
+  integer :: i, ic
+  word = adjustl(word)
+  do i = 1, len_trim(word)
+     ic = iachar(word(i:i))
+     if (ic >= iachar('A') .and. ic <= iachar('Z')) word(i:i) = achar(ic + 32)
+     if (word(i:i) == '_') word(i:i) = '-'
+  enddo
+END SUBROUTINE zfs_normalize_keyword

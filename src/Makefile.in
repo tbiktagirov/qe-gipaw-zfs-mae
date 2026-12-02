@@ -26,7 +26,9 @@ GIPAW_OBJS = gipaw_module.o gipaw_main.o paw_gipaw.o stop_code.o gipaw_setup.o \
 	     init_gipaw_1.o init_gipaw_2.o init_us_2_no_phase.o write_tensor_field.o \
 	     velocity.o nmr_routines.o epr_routines.o efg.o hyperfine.o core_relax.o \
 	     util.o atomic.o knight_shift.o mossbauer.o gipaw_version.o output_magres.o \
-	     gipaw_results.o xml_routines.o
+	     gipaw_results.o xml_routines.o \
+	     zfs_output.o zfs_so_operator.o zfs_so.o zfs_so_greenfunction.o \
+	     zfs.o zfs_anisotropy.o
 
 LIBOBJS = $(QE_SOURCE)/UtilXlib/libutil.a
 
