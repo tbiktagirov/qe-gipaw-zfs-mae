@@ -31,10 +31,9 @@ make
 
 ### Option B: patch an existing QE-GIPAW 7.5
 ```
-git clone https://github.com/dceresoli/qe-gipaw.git
-cd qe-gipaw
-git checkout 7.5
-git apply gipaw-7.5-zfs_ss_so.patch      # from the release assets
+cd /path/to/qe-gipaw      # clean QE-GIPAW 7.5 tree
+curl -LO https://github.com/tbiktagirov/qe-gipaw-zfs-mae/releases/download/v1.0.0/gipaw-7.5-zfs_ss_so.patch
+git apply gipaw-7.5-zfs_ss_so.patch
 ./configure --with-qe-source="QE folder containing make.inc"
 make
 ```
@@ -61,6 +60,12 @@ and the limitations.
 ## Examples
 `examples/zfs-mae/` contains three examples (an O2 molecule, an NV center in diamond and a CrCl3
 monolayer) with inputs, pseudopotentials and reference outputs; see `examples/zfs-mae/README.md`.
+
+## What is added to QE-GIPAW 7.5
+
+* New files in `src/`: `zfs.f90` (spin-spin); `zfs_so.f90`, `zfs_so_operator.f90`,
+  `zfs_so_greenfunction.f90` (spin-orbit); `zfs_anisotropy.f90` (driver); `zfs_output.f90` (summary).
+* Modified: `gipaw_main.f90`, `gipaw_module.f90`, `gipaw_routines.f90` (new jobs and input variables); `gipaw_version.f90`, `Makefile.in`, `CMakeLists.txt` (version and build).
 
 ## How to cite
 * Spin-spin contribution: T. Biktagirov, W. G. Schmidt, U. Gerstmann,
